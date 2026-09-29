@@ -1,0 +1,27 @@
+# Core Runtime Dependencies
+pyyaml>=6.0
+numpy>=1.22.0
+
+# Audio & VAD
+sounddevice>=0.4.6
+soundfile>=0.12.1
+webrtcvad>=2.0.10
+
+# Speech-to-Text
+# For 4GB VRAM Jetson Orin / T500, faster-whisper provides optimal speed/memory efficiency
+faster-whisper>=1.0.0
+torch>=2.0.0
+
+# Language Modeling & Transliteration
+# kenlm can be installed via: pip install https://github.com/kpu/kenlm/archive/master.zip
+
+# LLM Providers
+openai>=1.0.0
+requests>=2.28.0
+
+# TTS Providers
+edge-tts>=6.1.10
+
+# Testing & Evaluation
+jiwer>=3.0.0
+pytest>=7.0.0

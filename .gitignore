@@ -1,0 +1,26 @@
+# Python Bytecode & Cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Environments & Secrets
+.env
+.venv/
+venv/
+ENV/
+pylib/
+
+# Logs & Runtime Generated Files
+logs/recordings/
+logs/test_recordings/
+logs/test_tts/
+logs/test_logs/
+logs/tts/*.wav
+logs/tts/*.mp3
+logs/tts/*.b64
+logs/session_*.jsonl
+
+# OS Files
+.DS_Store
+Thumbs.db

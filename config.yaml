@@ -1,0 +1,87 @@
+# HARP Punjabi Conversational Agent Configuration
+
+system:
+  name: "HARP_Punjabi_Agent"
+  version: "1.0.0"
+  robot_id: "HARP_01"
+
+audio:
+  sample_rate: 16000
+  channels: 1
+  chunk_duration_ms: 30
+  device_index: null  # null for default system input
+  save_recordings: true
+  recordings_dir: "logs/recordings"
+
+vad:
+  enabled: true
+  mode: "energy_fallback"  # options: webrtc, silero, energy_fallback
+  energy_threshold: 0.022
+  pre_roll_ms: 300
+  silence_timeout_ms: 650
+  speech_pad_ms: 200
+
+stt:
+  engine: "faster_whisper"  # options: faster_whisper, whisper, mock
+  model_size: "base"        # base gives high Majhi phonetic accuracy
+  language: "ur"            # "ur" or "pa" (Whisper handles Shahmukhi well with Urdu/Punjabi target)
+  device: "cpu"            # "cpu" or "cuda"
+  compute_type: "int8"     # "int8", "float16", "float32"
+  beam_size: 5
+  temperature: 0.0
+  condition_on_previous_text: false
+  initial_prompt: "سلام یار، تسیں کی کر رہے او؟ مینوں دسو۔ تواڈا کی حال چال اے؟ اج موسم دا کی حال اے؟ دُھپ، بارش، میں باہر جانا اے، گھر دی روٹی، پین، قلم، پانی دا گلاس، کم کاج، میں گھر جا کے سونا واں، چلو نال چلیے۔"
+
+language:
+  target_script: "shahmukhi"
+  dialect: "majhi"
+  normalize_unicode: true
+  strip_diacritics: true
+  standardize_punjabi_characters: true
+  normalize_digits: false   # keep code-switched digits or convert
+  allow_english_loanwords: true
+
+kenlm:
+  enabled: true
+  model_path: "models/shahmukhi_char_5gram.bin"
+  arpa_path: "models/shahmukhi_char_5gram.arpa"
+  asr_weight: 1.0           # alpha
+  lm_weight: 0.3            # beta
+  character_level: true     # model trained as char 5-gram
+
+llm:
+  backend: "mock"           # options: openai, vllm, ollama, mock
+  model_name: "gpt-4o-mini"
+  api_base_url: null        # custom endpoint if using vllm/ollama
+  api_key_env: "OPENAI_API_KEY"
+  max_history_turns: 8
+  temperature: 0.5
+  max_tokens: 256
+
+tts:
+  backend: "gtts_punjabi"   # options: gtts_punjabi (native Punjabi tokenizer), edge_tts, mock
+  voice: "pa"               # Native Punjabi acoustic model
+  alt_voice: "ur-PK-UzmaNeural"
+  rate: "+0%"
+  volume: "+0%"
+  pitch: "+0Hz"
+  output_dir: "logs/tts"
+
+conversation:
+  barge_in: false
+  mute_input_while_speaking: true
+  idle_timeout_seconds: 60
+
+ros:
+  enabled: false
+  node_name: "harp_punjabi_conversational_node"
+  state_topic: "/punjabi_agent/state"
+  transcript_topic: "/punjabi_agent/transcript"
+  response_topic: "/punjabi_agent/response"
+  speaking_topic: "/punjabi_agent/speaking"
+
+logging:
+  enabled: true
+  log_dir: "logs"
+  save_audio: true
+  log_level: "INFO"
