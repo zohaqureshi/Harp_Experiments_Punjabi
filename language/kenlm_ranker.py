@@ -141,6 +141,8 @@ class KenLMRanker:
 
         return self.fallback_scorer.score(text)
 
+    score_text = score
+
     def rank(self, candidates: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         """Score and sort a list of candidate hypotheses.
 

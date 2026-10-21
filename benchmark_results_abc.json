@@ -1,0 +1,403 @@
+{
+  "metadata": {
+    "timestamp": "2026-10-20T22:24:56Z",
+    "hardware": "CPU (Standard Benchmark Environment)",
+    "benchmark_suite": "A/B/C Comparative Evaluation",
+    "arch1_description": "Global Multilingual Foundation Baseline (Faster-Whisper Tiny/Base)",
+    "arch2_description": "Acoustic Specialization + Deterministic Cross-Script Adaptation (IndicConformer)",
+    "arch3_description": "Language-Model Rescored & Context-Aware Majhi Architecture (IndicConformer + KenLM + Disambiguation)"
+  },
+  "samples": [
+    {
+      "id": "sample_01",
+      "name": "Wasted Day Statement (Past Continuous)",
+      "file": "exported_audios/test_audio_01_saara_din_zaya.wav",
+      "duration_s": 5.2,
+      "ground_truth": "میں اج کچھ نہیں کیتا سارے دن وچ، سارا دن ضائع کر دتا میں۔",
+      "runs": {
+        "Arch 1A": {
+          "config_name": "Faster-Whisper (tiny, int8)",
+          "raw_output": "میں آج کچھ نہیں کیتا فارے دنوے چسارہ دنتایا کر دنتایا کر دنتایا کر دنتایا۔",
+          "intermediate_script": "N/A (Direct Shahmukhi/Urdu)",
+          "final_shahmukhi": "میں اج کچھ نہیں کیتا فارے دنوے چسارہ دنتایا کر دنتایا کر دنتایا کر دنتایا۔",
+          "latency_ms": 733.92,
+          "rtf": 0.1411,
+          "raw_wer": 0.6429,
+          "normalized_wer": 0.6429,
+          "raw_cer": 0.5455,
+          "normalized_cer": 0.5455,
+          "keyword_accuracy": 40.0,
+          "matched_keywords": [
+            "اج",
+            "کچھ"
+          ],
+          "llm_response": "جی بلکل، میں تہاڈی گل سن لئی اے۔ دسو ہور کی خدمت کراں؟",
+          "llm_latency_ms": 0.02,
+          "total_turn_latency_ms": 733.95
+        },
+        "Arch 1B": {
+          "config_name": "Faster-Whisper (base, int8)",
+          "raw_output": "میں آج کچھ نہیں کیتا فارد انویچ سارد انت آیا کر دیتا میں۔",
+          "intermediate_script": "N/A (Direct Shahmukhi/Urdu)",
+          "final_shahmukhi": "میں اج کچھ نہیں کیتا فارد انویچ سارد انت آیا کر دیتا میں۔",
+          "latency_ms": 1000.58,
+          "rtf": 0.1924,
+          "raw_wer": 0.5,
+          "normalized_wer": 0.5,
+          "raw_cer": 0.2727,
+          "normalized_cer": 0.2727,
+          "keyword_accuracy": 40.0,
+          "matched_keywords": [
+            "اج",
+            "کچھ"
+          ],
+          "llm_response": "جی بلکل، میں تہاڈی گل سن لئی اے۔ دسو ہور کی خدمت کراں؟",
+          "llm_latency_ms": 0.02,
+          "total_turn_latency_ms": 1000.6
+        },
+        "Arch 2A": {
+          "config_name": "IndicConformer (CTC) + ScriptAdapter",
+          "raw_output": " ਮੈਂ ਅੱਜ ਕਝ ਨਹੀਂ ਕੀਤਾ ਸਾਰੇ ਦਿਨੇ ਵਿੱਚ ਸਾਰਾ ਦਿਨ ਜ਼ਆ ਕਰ ਦਿੱਤਾ ਮੈਂ",
+          "intermediate_script": "Gurmukhi:  ਮੈਂ ਅੱਜ ਕਝ ਨਹੀਂ ਕੀਤਾ ਸਾਰੇ ਦਿਨੇ ਵਿੱਚ ਸਾਰਾ ਦਿਨ ਜ਼ਆ ਕਰ ਦਿੱਤਾ ਮੈਂ",
+          "final_shahmukhi": "میں اج کجھ نہیں کیتا سارے دنے وچ سارا دن ضائع کر دتا میں",
+          "latency_ms": 409.26,
+          "rtf": 0.0787,
+          "raw_wer": 0.2857,
+          "normalized_wer": 0.2857,
+          "raw_cer": 0.0909,
+          "normalized_cer": 0.0909,
+          "keyword_accuracy": 80.0,
+          "matched_keywords": [
+            "اج",
+            "سارے دن",
+            "ضائع",
+            "کر دتا"
+          ],
+          "llm_response": "کوئی گل نئیں جی، کبھی کبھی انسان سست ہو جاندا اے۔ تسیں اج آرام کرو۔",
+          "llm_latency_ms": 0.02,
+          "total_turn_latency_ms": 409.28
+        },
+        "Arch 2B": {
+          "config_name": "IndicConformer (RNNT) + ScriptAdapter",
+          "raw_output": " ਮੈਂ ਅੱਜ ਕੁੱਝ ਨਹੀਂ ਕੀਤਾ ਸਾਰੇ ਦਿਨ ਵਿੱਚ ਸਾਰਾ ਦਿਨ ਜ਼ਾਇਆ ਕਰ ਦਿੱਤਾ ਮੈਂ",
+          "intermediate_script": "Gurmukhi:  ਮੈਂ ਅੱਜ ਕੁੱਝ ਨਹੀਂ ਕੀਤਾ ਸਾਰੇ ਦਿਨ ਵਿੱਚ ਸਾਰਾ ਦਿਨ ਜ਼ਾਇਆ ਕਰ ਦਿੱਤਾ ਮੈਂ",
+          "final_shahmukhi": "میں اج کجھ نہیں کیتا سارے دن وچ سارا دن ضائع کر دتا میں",
+          "latency_ms": 931.3,
+          "rtf": 0.1791,
+          "raw_wer": 0.2143,
+          "normalized_wer": 0.2143,
+          "raw_cer": 0.0682,
+          "normalized_cer": 0.0682,
+          "keyword_accuracy": 80.0,
+          "matched_keywords": [
+            "اج",
+            "سارے دن",
+            "ضائع",
+            "کر دتا"
+          ],
+          "llm_response": "کوئی گل نئیں جی، کبھی کبھی انسان سست ہو جاندا اے۔ تسیں اج آرام کرو۔",
+          "llm_latency_ms": 0.03,
+          "total_turn_latency_ms": 931.33
+        },
+        "Arch 3": {
+          "config_name": "Rescored IndicConformer (Dual CTC/RNNT + KenLM + Disambiguation)",
+          "raw_output": " ਮੈਂ ਅੱਜ ਕੁੱਝ ਨਹੀਂ ਕੀਤਾ ਸਾਰੇ ਦਿਨ ਵਿੱਚ ਸਾਰਾ ਦਿਨ ਜ਼ਾਇਆ ਕਰ ਦਿੱਤਾ ਮੈਂ",
+          "intermediate_script": "Gurmukhi:  ਮੈਂ ਅੱਜ ਕੁੱਝ ਨਹੀਂ ਕੀਤਾ ਸਾਰੇ ਦਿਨ ਵਿੱਚ ਸਾਰਾ ਦਿਨ ਜ਼ਾਇਆ ਕਰ ਦਿੱਤਾ ਮੈਂ -> Scored Candidates: 4",
+          "final_shahmukhi": "میں اج کچھ نہیں کیتا سارے دن وچ سارا دن ضائع کر دتا میں",
+          "latency_ms": 1396.85,
+          "rtf": 0.2686,
+          "raw_wer": 0.1429,
+          "normalized_wer": 0.1429,
+          "raw_cer": 0.0455,
+          "normalized_cer": 0.0455,
+          "keyword_accuracy": 100.0,
+          "matched_keywords": [
+            "اج",
+            "کچھ",
+            "سارے دن",
+            "ضائع",
+            "کر دتا"
+          ],
+          "llm_response": "کوئی گل نئیں جی، کبھی کبھی انسان سست ہو جاندا اے۔ تسیں اج آرام کرو۔",
+          "llm_latency_ms": 0.03,
+          "total_turn_latency_ms": 1396.87
+        }
+      }
+    },
+    {
+      "id": "sample_02",
+      "name": "Noise / Outing Command (Subjunctive Imperative)",
+      "file": "exported_audios/test_audio_02_raula_paan_chalo.wav",
+      "duration_s": 3.9,
+      "ground_truth": "رولا پاون چلو، باہر چلیے رولا پائیے",
+      "runs": {
+        "Arch 1A": {
+          "config_name": "Faster-Whisper (tiny, int8)",
+          "raw_output": "چلوحے رولا پان چل دیا بار",
+          "intermediate_script": "N/A (Direct Shahmukhi/Urdu)",
+          "final_shahmukhi": "چلوحے رولا پان چل دیا بار",
+          "latency_ms": 684.83,
+          "rtf": 0.1756,
+          "raw_wer": 1.0,
+          "normalized_wer": 1.0,
+          "raw_cer": 0.7586,
+          "normalized_cer": 0.7586,
+          "keyword_accuracy": 33.3,
+          "matched_keywords": [
+            "رولا",
+            "چلو"
+          ],
+          "llm_response": "ہاں جی چلو، باہر چل کے تھوڑا ہلا گلا تے رولا پانے آں۔",
+          "llm_latency_ms": 0.02,
+          "total_turn_latency_ms": 684.85
+        },
+        "Arch 1B": {
+          "config_name": "Faster-Whisper (base, int8)",
+          "raw_output": "جلو رہے رو لپان جل دیا بہت۔",
+          "intermediate_script": "N/A (Direct Shahmukhi/Urdu)",
+          "final_shahmukhi": "جلو رہے رو لپان جل دیا بہت۔",
+          "latency_ms": 826.54,
+          "rtf": 0.2119,
+          "raw_wer": 1.0,
+          "normalized_wer": 1.0,
+          "raw_cer": 0.8276,
+          "normalized_cer": 0.8276,
+          "keyword_accuracy": 0.0,
+          "matched_keywords": [],
+          "llm_response": "جی بلکل، میں تہاڈی گل سن لئی اے۔ دسو ہور کی خدمت کراں؟",
+          "llm_latency_ms": 0.02,
+          "total_turn_latency_ms": 826.56
+        },
+        "Arch 2A": {
+          "config_name": "IndicConformer (CTC) + ScriptAdapter",
+          "raw_output": " ਚਲ ਉਠਿਆਰ ਰੌਲਾ ਪਾਨ ਚਲਦੇ ਆ ਬਾਹਰ",
+          "intermediate_script": "Gurmukhi:  ਚਲ ਉਠਿਆਰ ਰੌਲਾ ਪਾਨ ਚਲਦੇ ਆ ਬਾਹਰ",
+          "final_shahmukhi": "چل او یار رولا پان چلدے آ باہر",
+          "latency_ms": 305.65,
+          "rtf": 0.0784,
+          "raw_wer": 1.1429,
+          "normalized_wer": 1.1429,
+          "raw_cer": 0.7241,
+          "normalized_cer": 0.7241,
+          "keyword_accuracy": 33.3,
+          "matched_keywords": [
+            "رولا",
+            "باہر"
+          ],
+          "llm_response": "جی بلکل، تسیں ارام نال باہر جاؤ، اج موسم بلکل ٹھیک ٹھاک اے۔",
+          "llm_latency_ms": 0.02,
+          "total_turn_latency_ms": 305.66
+        },
+        "Arch 2B": {
+          "config_name": "IndicConformer (RNNT) + ScriptAdapter",
+          "raw_output": " ਚਲੋ ਠਹਿਰ ਰੋਲਾ ਪਾਨ ਚਲਦਿਆਂ ਬਾਹਰ",
+          "intermediate_script": "Gurmukhi:  ਚਲੋ ਠਹਿਰ ਰੋਲਾ ਪਾਨ ਚਲਦਿਆਂ ਬਾਹਰ",
+          "final_shahmukhi": "چلو ٹھہر رولا پان چلدیاں باہر",
+          "latency_ms": 493.62,
+          "rtf": 0.1266,
+          "raw_wer": 1.0,
+          "normalized_wer": 1.0,
+          "raw_cer": 0.8276,
+          "normalized_cer": 0.8276,
+          "keyword_accuracy": 50.0,
+          "matched_keywords": [
+            "رولا",
+            "چلو",
+            "باہر"
+          ],
+          "llm_response": "جی بلکل، تسیں ارام نال باہر جاؤ، اج موسم بلکل ٹھیک ٹھاک اے۔",
+          "llm_latency_ms": 0.02,
+          "total_turn_latency_ms": 493.64
+        },
+        "Arch 3": {
+          "config_name": "Rescored IndicConformer (Dual CTC/RNNT + KenLM + Disambiguation)",
+          "raw_output": " ਚਲੋ ਠਹਿਰ ਰੋਲਾ ਪਾਨ ਚਲਦਿਆਂ ਬਾਹਰ",
+          "intermediate_script": "Gurmukhi:  ਚਲੋ ਠਹਿਰ ਰੋਲਾ ਪਾਨ ਚਲਦਿਆਂ ਬਾਹਰ -> Scored Candidates: 4",
+          "final_shahmukhi": "چل او یار رولا پاون چلدے آ باہر",
+          "latency_ms": 815.54,
+          "rtf": 0.2091,
+          "raw_wer": 1.1429,
+          "normalized_wer": 1.1429,
+          "raw_cer": 0.7241,
+          "normalized_cer": 0.7241,
+          "keyword_accuracy": 50.0,
+          "matched_keywords": [
+            "رولا",
+            "پاون",
+            "باہر"
+          ],
+          "llm_response": "جی بلکل، تسیں ارام نال باہر جاؤ، اج موسم بلکل ٹھیک ٹھاک اے۔",
+          "llm_latency_ms": 0.02,
+          "total_turn_latency_ms": 815.56
+        }
+      }
+    },
+    {
+      "id": "sample_03",
+      "name": "New Job & Hostel Search (Present Continuous Feminine)",
+      "file": "exported_audios/test_audio_03_navi_naukri_hostel.wav",
+      "duration_s": 6.101,
+      "ground_truth": "میری نویں نویں نوکری لگی اے تے میں اوہدے واسطے نا رہن واسطے ہوسٹل لبھدی پئی ہاں",
+      "runs": {
+        "Arch 1A": {
+          "config_name": "Faster-Whisper (tiny, int8)",
+          "raw_output": "میرین نمین نوکری لگیاتے میں اڑے باستے نا رہن وستے ہوست اللہ بڑی پینیا۔",
+          "intermediate_script": "N/A (Direct Shahmukhi/Urdu)",
+          "final_shahmukhi": "میرین نمین نوکری لگیاتے میں اڑے باستے نا رہن وستے ہوست اللہ بڑی پینیا۔",
+          "latency_ms": 735.66,
+          "rtf": 0.1206,
+          "raw_wer": 0.7647,
+          "normalized_wer": 0.7647,
+          "raw_cer": 0.3492,
+          "normalized_cer": 0.3492,
+          "keyword_accuracy": 14.3,
+          "matched_keywords": [
+            "نوکری"
+          ],
+          "llm_response": "مبارکاں جی! تہاڈی نویں نوکری دی بہت بہت مبارک۔ تہاڈے رہن واسطے چنگا ہوسٹل لبھن وچ میں تہاڈی پوری مدد کرنی آں۔",
+          "llm_latency_ms": 0.02,
+          "total_turn_latency_ms": 735.69
+        },
+        "Arch 1B": {
+          "config_name": "Faster-Whisper (base, int8)",
+          "raw_output": "میرین نمی نمی نوکری لگیت میں او دیوستینہ رہنوستی خوست لابدی پینیا۔",
+          "intermediate_script": "N/A (Direct Shahmukhi/Urdu)",
+          "final_shahmukhi": "میرین نمی نمی نوکری لگیت میں او دیوستینہ رہنوستی خوست لابدی پینیا۔",
+          "latency_ms": 1067.96,
+          "rtf": 0.175,
+          "raw_wer": 0.8824,
+          "normalized_wer": 0.8824,
+          "raw_cer": 0.3968,
+          "normalized_cer": 0.3968,
+          "keyword_accuracy": 14.3,
+          "matched_keywords": [
+            "نوکری"
+          ],
+          "llm_response": "مبارکاں جی! تہاڈی نویں نوکری دی بہت بہت مبارک۔ تہاڈے رہن واسطے چنگا ہوسٹل لبھن وچ میں تہاڈی پوری مدد کرنی آں۔",
+          "llm_latency_ms": 0.02,
+          "total_turn_latency_ms": 1067.98
+        },
+        "Arch 2A": {
+          "config_name": "IndicConformer (CTC) + ScriptAdapter",
+          "raw_output": " ਮੇਰੀ ਨਵੀਂ ਨਵੀਂ ਨੌਕਰੀ ਲੱਗੀ ਹੈ ਤੇ ਮੈਂ ਉਹਦੇ ਵਾਸਤੇ ਨਾ ਰਹਿਣ ਵਾਸਤੇ ਹੋਸਟਲ ਲੱਭਦੀ ਪਈ ਆਂ",
+          "intermediate_script": "Gurmukhi:  ਮੇਰੀ ਨਵੀਂ ਨਵੀਂ ਨੌਕਰੀ ਲੱਗੀ ਹੈ ਤੇ ਮੈਂ ਉਹਦੇ ਵਾਸਤੇ ਨਾ ਰਹਿਣ ਵਾਸਤੇ ਹੋਸਟਲ ਲੱਭਦੀ ਪਈ ਆਂ",
+          "final_shahmukhi": "میری نویں نویں نوکری لگی اے تے میں اوہدے واسطے نا رہن واسطے ہوسٹل لبھدی پئی آں",
+          "latency_ms": 413.21,
+          "rtf": 0.0677,
+          "raw_wer": 0.0588,
+          "normalized_wer": 0.0588,
+          "raw_cer": 0.0317,
+          "normalized_cer": 0.0317,
+          "keyword_accuracy": 85.7,
+          "matched_keywords": [
+            "نویں نویں",
+            "نوکری",
+            "لگی اے",
+            "اوہدے واسطے",
+            "رہن واسطے",
+            "ہوسٹل"
+          ],
+          "llm_response": "مبارکاں جی! تہاڈی نویں نوکری دی بہت بہت مبارک۔ تہاڈے رہن واسطے چنگا ہوسٹل لبھن وچ میں تہاڈی پوری مدد کرنی آں۔",
+          "llm_latency_ms": 0.03,
+          "total_turn_latency_ms": 413.24
+        },
+        "Arch 2B": {
+          "config_name": "IndicConformer (RNNT) + ScriptAdapter",
+          "raw_output": " ਮੇਰੀ ਨਵੀਂ ਨਵੀਂ ਨੌਕਰੀ ਲੱਗੀ ਹੈ ਤੇ ਮੈਂ ਉਹਦੇ ਵਾਸਤੇ ਨਾ ਰਹਿਣ ਵਾਸਤੇ ਹੋਸਟਲ ਲੱਭਦੀ ਪਈ ਆਂ",
+          "intermediate_script": "Gurmukhi:  ਮੇਰੀ ਨਵੀਂ ਨਵੀਂ ਨੌਕਰੀ ਲੱਗੀ ਹੈ ਤੇ ਮੈਂ ਉਹਦੇ ਵਾਸਤੇ ਨਾ ਰਹਿਣ ਵਾਸਤੇ ਹੋਸਟਲ ਲੱਭਦੀ ਪਈ ਆਂ",
+          "final_shahmukhi": "میری نویں نویں نوکری لگی اے تے میں اوہدے واسطے نا رہن واسطے ہوسٹل لبھدی پئی آں",
+          "latency_ms": 1006.16,
+          "rtf": 0.1649,
+          "raw_wer": 0.0588,
+          "normalized_wer": 0.0588,
+          "raw_cer": 0.0317,
+          "normalized_cer": 0.0317,
+          "keyword_accuracy": 85.7,
+          "matched_keywords": [
+            "نویں نویں",
+            "نوکری",
+            "لگی اے",
+            "اوہدے واسطے",
+            "رہن واسطے",
+            "ہوسٹل"
+          ],
+          "llm_response": "مبارکاں جی! تہاڈی نویں نوکری دی بہت بہت مبارک۔ تہاڈے رہن واسطے چنگا ہوسٹل لبھن وچ میں تہاڈی پوری مدد کرنی آں۔",
+          "llm_latency_ms": 0.02,
+          "total_turn_latency_ms": 1006.18
+        },
+        "Arch 3": {
+          "config_name": "Rescored IndicConformer (Dual CTC/RNNT + KenLM + Disambiguation)",
+          "raw_output": " ਮੇਰੀ ਨਵੀਂ ਨਵੀਂ ਨੌਕਰੀ ਲੱਗੀ ਹੈ ਤੇ ਮੈਂ ਉਹਦੇ ਵਾਸਤੇ ਨਾ ਰਹਿਣ ਵਾਸਤੇ ਹੋਸਟਲ ਲੱਭਦੀ ਪਈ ਆਂ",
+          "intermediate_script": "Gurmukhi:  ਮੇਰੀ ਨਵੀਂ ਨਵੀਂ ਨੌਕਰੀ ਲੱਗੀ ਹੈ ਤੇ ਮੈਂ ਉਹਦੇ ਵਾਸਤੇ ਨਾ ਰਹਿਣ ਵਾਸਤੇ ਹੋਸਟਲ ਲੱਭਦੀ ਪਈ ਆਂ -> Scored Candidates: 4",
+          "final_shahmukhi": "میری نویں نویں نوکری لگی اے تے میں اوہدے واسطے نا رہن واسطے ہوسٹل لبھدی پئی ہاں",
+          "latency_ms": 1386.74,
+          "rtf": 0.2273,
+          "raw_wer": 0.0,
+          "normalized_wer": 0.0,
+          "raw_cer": 0.0,
+          "normalized_cer": 0.0,
+          "keyword_accuracy": 100.0,
+          "matched_keywords": [
+            "نویں نویں",
+            "نوکری",
+            "لگی اے",
+            "اوہدے واسطے",
+            "رہن واسطے",
+            "ہوسٹل",
+            "لبھدی پئی ہاں"
+          ],
+          "llm_response": "مبارکاں جی! تہاڈی نویں نوکری دی بہت بہت مبارک۔ تہاڈے رہن واسطے چنگا ہوسٹل لبھن وچ میں تہاڈی پوری مدد کرنی آں۔",
+          "llm_latency_ms": 0.02,
+          "total_turn_latency_ms": 1386.77
+        }
+      }
+    }
+  ],
+  "summary": {
+    "Arch 1A": {
+      "name": "Faster-Whisper (tiny, int8)",
+      "avg_normalized_wer": 0.8025,
+      "avg_normalized_cer": 0.5511,
+      "avg_rtf": 0.1458,
+      "avg_latency_ms": 718.14,
+      "avg_keyword_accuracy": 29.2,
+      "avg_total_turn_latency_ms": 718.16
+    },
+    "Arch 1B": {
+      "name": "Faster-Whisper (base, int8)",
+      "avg_normalized_wer": 0.7941,
+      "avg_normalized_cer": 0.499,
+      "avg_rtf": 0.1931,
+      "avg_latency_ms": 965.03,
+      "avg_keyword_accuracy": 18.1,
+      "avg_total_turn_latency_ms": 965.05
+    },
+    "Arch 2A": {
+      "name": "IndicConformer (CTC) + ScriptAdapter",
+      "avg_normalized_wer": 0.4958,
+      "avg_normalized_cer": 0.2822,
+      "avg_rtf": 0.0749,
+      "avg_latency_ms": 376.04,
+      "avg_keyword_accuracy": 66.3,
+      "avg_total_turn_latency_ms": 376.06
+    },
+    "Arch 2B": {
+      "name": "IndicConformer (RNNT) + ScriptAdapter",
+      "avg_normalized_wer": 0.4244,
+      "avg_normalized_cer": 0.3092,
+      "avg_rtf": 0.1569,
+      "avg_latency_ms": 810.36,
+      "avg_keyword_accuracy": 71.9,
+      "avg_total_turn_latency_ms": 810.38
+    },
+    "Arch 3": {
+      "name": "Rescored IndicConformer (Dual CTC/RNNT + KenLM + Disambiguation)",
+      "avg_normalized_wer": 0.4286,
+      "avg_normalized_cer": 0.2565,
+      "avg_rtf": 0.235,
+      "avg_latency_ms": 1199.71,
+      "avg_keyword_accuracy": 83.3,
+      "avg_total_turn_latency_ms": 1199.73
+    }
+  }
+}

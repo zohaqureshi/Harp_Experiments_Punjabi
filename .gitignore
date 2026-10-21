@@ -12,14 +12,17 @@ ENV/
 pylib/
 
 # Logs & Runtime Generated Files
-logs/recordings/
-logs/test_recordings/
-logs/test_tts/
-logs/test_logs/
-logs/tts/*.wav
-logs/tts/*.mp3
-logs/tts/*.b64
-logs/session_*.jsonl
+logs/
+
+# Models & Large Checkpoints
+models/
+*.nemo
+*.bin
+*.arpa
+
+# LibreOffice & Temp Lock files
+.libreoffice_profile/
+.~lock.*
 
 # OS Files
 .DS_Store

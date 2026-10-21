@@ -37,15 +37,17 @@ class VADConfig:
 
 @dataclass
 class STTConfig:
-    engine: str = "faster_whisper"
+    engine: str = "faster_whisper"  # faster_whisper, indicconformer, mock
     model_size: str = "tiny"
     language: str = "ur"
-    device: str = "cuda"
-    compute_type: str = "float16"
+    device: str = "cpu"
+    compute_type: str = "int8"
     beam_size: int = 5
     temperature: float = 0.0
-    condition_on_previous_text: bool = false if False else False
+    condition_on_previous_text: bool = False
     initial_prompt: str = "تسی کی کر رہے او؟ مینوں دسو۔"
+    decoder_type: str = "rnnt"      # rnnt or ctc (for indicconformer)
+    checkpoint_path: Optional[str] = None
 
 
 @dataclass

@@ -138,7 +138,8 @@ class ConversationalOrchestrator:
 
         # 3. Shahmukhi Normalization
         norm_start = time.time()
-        normalized_stt = self.normalizer.normalize(raw_stt)
+        base_shahmukhi = stt_result.normalized_text.strip() if stt_result.normalized_text else raw_stt
+        normalized_stt = self.normalizer.normalize(base_shahmukhi)
         norm_latency_ms = (time.time() - norm_start) * 1000.0
 
         # 4. KenLM Scoring & Reranking

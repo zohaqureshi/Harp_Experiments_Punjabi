@@ -40,6 +40,20 @@ def parse_args():
         "--list-devices", action="store_true", help="List audio capture devices and exit"
     )
     parser.add_argument(
+        "--architecture",
+        type=str,
+        default=None,
+        choices=["whisper", "indicconformer", "arch3", "rescored"],
+        help="Select ASR architecture ('whisper' for Arch 1, 'indicconformer' for Arch 2, 'arch3' for Arch 3 Rescored)",
+    )
+    parser.add_argument(
+        "--decoder",
+        type=str,
+        default=None,
+        choices=["rnnt", "ctc"],
+        help="Decoder type for IndicConformer ('rnnt' or 'ctc')",
+    )
+    parser.add_argument(
         "--mock-stt", action="store_true", help="Force mock STT engine"
     )
     parser.add_argument(
@@ -68,12 +82,32 @@ def main():
     print(" Script: Shahmukhi | Dialect: Majhi Punjabi")
     print("=" * 60)
 
+    # Determine STT Architecture
+    stt_engine_type = args.architecture or config.stt.engine
+
     # 1. Initialize STT Engine
-    if args.mock_stt or config.stt.engine == "mock":
+    if args.mock_stt or stt_engine_type == "mock":
         print("[Engine] Initializing Mock STT Engine...")
         stt_engine = MockSTTEngine()
+    elif stt_engine_type in ["arch3", "rescored", "indicconformer_rescored"]:
+        print("[Engine] Initializing Architecture 3: Rescored IndicConformer STT (Multi-Candidate + KenLM + Majhi Disambiguation)...")
+        from architecture3.rescored_engine import RescoredIndicConformerEngine
+        stt_engine = RescoredIndicConformerEngine(
+            checkpoint_path=config.stt.checkpoint_path,
+            device=config.stt.device,
+        )
+    elif stt_engine_type in ["indicconformer", "indicconformer_adapted"]:
+        decoder_type = args.decoder or config.stt.decoder_type or "rnnt"
+        print(f"[Engine] Initializing Architecture 2: AI4Bharat IndicConformer STT ({decoder_type.upper()} decoder)...")
+        from architecture2.indicconformer_engine import IndicConformerSTTEngine
+        stt_engine = IndicConformerSTTEngine(
+            checkpoint_path=config.stt.checkpoint_path,
+            decoder_type=decoder_type,
+            device=config.stt.device,
+            language_id="pa",
+        )
     else:
-        print(f"[Engine] Initializing Whisper STT ({config.stt.model_size})...")
+        print(f"[Engine] Initializing Architecture 1: Whisper STT ({config.stt.model_size})...")
         stt_engine = WhisperSTTEngine(
             model_size=config.stt.model_size,
             language=config.stt.language,
