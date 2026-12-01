@@ -175,6 +175,9 @@ class ConversationalOrchestrator:
 
         # 6. Response Sanitization for TTS
         sanitized_speech = self.tts_processor.sanitize(llm_response)
+        gurmukhi_hint = getattr(self.llm_engine, "last_gurmukhi_tts", None)
+        if gurmukhi_hint and hasattr(self.tts_engine, "pending_gurmukhi"):
+            self.tts_engine.pending_gurmukhi = gurmukhi_hint
 
         # Transition: THINKING -> SPEAKING
         self.state_machine.transition_to(ConversationState.SPEAKING)

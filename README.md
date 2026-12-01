@@ -1,258 +1,196 @@
 # HARP — Pakistani Punjabi Conversational Voice Agent
 
 [![Python 3.10](https://img.shields.io/badge/Python-3.10-blue.svg)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Target: Majhi Punjabi](https://img.shields.io/badge/Language-Pakistani_Majhi_Punjabi-orange.svg)]()
 [![Script: Shahmukhi](https://img.shields.io/badge/Script-Shahmukhi-purple.svg)]()
+[![LLM: Google Gemini](https://img.shields.io/badge/LLM_Brain-Google_Gemini-4285F4.svg)]()
 
-Modular speech-to-speech conversational agent for **HARP (Humanoid Assistive Robotic Platform)**, targeted at native **Pakistani Majhi Punjabi** in **Shahmukhi** script with natural code-switching (Punjabi + Urdu + English).
+Modular speech-to-speech conversational voice architecture for **HARP (Humanoid Assistive Robotic Platform)**, built for native **Pakistani Majhi Punjabi** in **Shahmukhi** script with natural code-switching (Punjabi + Urdu + English) and a connected **Google Gemini LLM** reasoning brain.
+
+For a full component-by-component technical breakdown, see [ARCHITECTURE_LLM_BRAIN.md](ARCHITECTURE_LLM_BRAIN.md).
 
 ---
 
-## 1. Pipeline Architecture
+## 1. Latest Pipeline Architecture (Architecture 3 + Gemini LLM Brain)
 
 ```text
-Microphone (16kHz Mono PCM)
+Microphone (16 kHz Mono PCM) / Audio File / Browser Web UI
         ↓
-Voice Activity Detection (VAD & Pre-roll Circular Buffering)
+Echo Control & VAD (Pre-roll Circular Buffer + Silence Endpointing)
         ↓
-Speech-to-Text (Faster-Whisper / OpenAI Whisper with Shahmukhi Hints)
+Speech-to-Text (Selectable):
+  • Arch 3 (Rescored Hybrid): IndicConformer Dual RNN-T + CTC (lang="pa")
+      → ScriptAdapter (Gurmukhi → Shahmukhi)
+      → MajhiDisambiguator + KenLM Shallow Fusion Rescoring
+  • Arch 2: IndicConformer (RNN-T or CTC) + ScriptAdapter
+  • Arch 1: Faster-Whisper / OpenAI Whisper with Shahmukhi Prompting
         ↓
 Shahmukhi Normalization (Unicode NFC, Diacritic & Variant Standardization)
         ↓
-KenLM N-best Scoring & Reranking (α · ASR + β · LM)
+Connected LLM Brain (Google Gemini via GeminiLLMEngine; optional OpenAI/vLLM/Ollama)
+  • Pakistani Majhi Punjabi Shahmukhi Persona + Rolling 8-Turn Context
+  • Optional Embodied Intent & ROS 2 Action Grounding (GroundedMajhiAgent)
         ↓
-Conversational LLM (Majhi Punjabi Persona, Shahmukhi, Bounded Rolling History)
+Method 1 Native Punjabi TTS Pipeline:
+  • TTSTextProcessor (Markdown/Emoji Stripping + Majhi Phonetic Respelling)
+  • Shahmukhi → Gurmukhi Phonetic Transliteration & Majhi /h/ Elision
+  • GTTSNativePunjabiEngine (forced lang="pa" → 16 kHz Mono WAV)
         ↓
-TTS Text Sanitization (Markdown, Bullet, and Emoji Stripping)
-        ↓
-Pakistani Punjabi / Urdu Neural TTS (Edge-TTS / Piper)
-        ↓
-Echo-Controlled Speaker Playback
+Echo-Controlled Speaker Playback & JSONL Turn Logging
 ```
 
 ---
 
-## 2. Directory Structure
+## 2. Repository Structure
 
 ```text
-Punjabi_HARP/
-├── app.py                      # Main runtime CLI entrypoint
-├── config.yaml                 # Master configuration
-├── config_loader.py            # Strongly-typed configuration loader
-├── requirements.txt            # Python dependencies
-├── .env.example                # Environment variables template
-├── README.md                   # System documentation
+Harp_Experiments_Punjabi/
+├── app.py                              # Main CLI runtime entrypoint (Arch 1/2/3 + Gemini + TTS)
+├── config.yaml                         # Master pipeline configuration
+├── config_loader.py                    # Typed configuration loader
+├── requirements.txt                    # Python dependencies
+├── .env.example                        # Environment variables template (GEMINI_API_KEY, etc.)
+├── ARCHITECTURE_LLM_BRAIN.md           # Full end-to-end architecture & data-flow documentation
+├── benchmark_results_abc.json          # Architecture 1 vs 2 vs 3 benchmark results
+├── punjabi_interactive_dashboard.html  # Interactive Arch 3 + Gemini demo & live intake UI
 │
-├── audio/                      # Audio subsystem
-│   ├── microphone.py           # Capture, device enumeration, ring buffering, WAV export
-│   ├── vad.py                  # Frame energy & WebRTC voice activity detection
-│   ├── playback.py             # Speaker playback manager with barge-in interruption
-│   └── echo_control.py         # Muting & acoustic feedback loop prevention
+├── architecture2/                      # Architecture 2: AI4Bharat IndicConformer + ScriptAdapter
+│   ├── indicconformer_engine.py        # Hybrid RNN-T / CTC Punjabi acoustic ASR
+│   └── script_adapter.py               # Gurmukhi → Shahmukhi lexicon & subword adapter
 │
-├── stt/                        # Speech-to-Text subsystem
-│   ├── base.py                 # Abstract STTEngine interface & hypothesis data classes
-│   ├── whisper_engine.py       # Faster-Whisper / Whisper engine with Shahmukhi prompting
-│   ├── decoder.py              # Candidate extraction for KenLM reranking
-│   └── providers/              # Mock and alternative providers
+├── architecture3/                      # Architecture 3: Rescored Hybrid Majhi ASR
+│   ├── rescored_engine.py              # Dual RNN-T/CTC candidate fusion + KenLM rescoring
+│   └── majhi_disambiguator.py          # Colloquial Majhi phrase rules & bigram priors
 │
-├── language/                   # Language processing & modeling
-│   ├── shahmukhi_normalizer.py # Deterministic Unicode, diacritics & variant normalization
-│   ├── transliterator.py       # Gurmukhi -> Shahmukhi transliteration baseline
-│   ├── kenlm_ranker.py         # Character 5-gram KenLM scoring & alpha/beta candidate reranking
-│   ├── tts_text_processor.py   # Text sanitization for TTS (strips markdown, retains prosody)
-│   └── text_utils.py           # Script detection & code-switching analysis
+├── audio/                              # Audio I/O & endpointing
+│   ├── microphone.py                   # 16 kHz PCM capture, ring buffer, WAV export
+│   ├── vad.py                          # Energy & WebRTC voice activity detection
+│   ├── playback.py                     # Non-blocking WAV playback with barge-in support
+│   └── echo_control.py                 # Self-hearing suppression & cooldown lock
 │
-├── llm/                        # Conversational reasoning
-│   ├── base.py                 # Abstract LLMEngine interface
-│   ├── prompts.py              # Strict Pakistani Majhi Punjabi persona in Shahmukhi
-│   ├── conversation.py         # Bounded rolling turn history (default 8 turns)
-│   └── providers/              # OpenAI, vLLM, Ollama, and Mock providers
+├── stt/                                # Base STT interfaces & Architecture 1 (Whisper)
+│   ├── base.py                         # STTEngine interface & hypothesis dataclasses
+│   ├── whisper_engine.py               # Faster-Whisper / OpenAI Whisper engine
+│   ├── decoder.py                      # Candidate extraction for KenLM reranking
+│   └── providers/mock_provider.py      # Deterministic mock STT for testing
 │
-├── tts/                        # Text-to-Speech synthesis
-│   ├── base.py                 # Abstract TTSEngine interface
-│   ├── playback_manager.py     # Playback queue & echo controller synchronization
-│   └── providers/              # Edge-TTS (Pakistani voices) and Mock providers
+├── language/                           # Shahmukhi NLP, scoring & TTS phonetics
+│   ├── shahmukhi_normalizer.py         # Deterministic Unicode & orthographic normalization
+│   ├── transliterator.py               # Shahmukhi ↔ Gurmukhi phonetic rules (Method 1 TTS)
+│   ├── kenlm_ranker.py                 # Character 5-gram KenLM scorer & reranker
+│   ├── tts_text_processor.py           # TTS text sanitization & Majhi phonetic cues
+│   └── text_utils.py                   # Script detection & code-switching utilities
 │
-├── conversation/               # State machine and orchestrator
-│   ├── state_machine.py        # IDLE, LISTENING, TRANSCRIBING, THINKING, SPEAKING, ERROR
-│   └── orchestrator.py         # Central coordinator & structured turn logger
+├── llm/                                # Connected LLM reasoning layer
+│   ├── base.py                         # Abstract LLMEngine interface
+│   ├── prompts.py                      # Pakistani Majhi Punjabi Shahmukhi system persona
+│   ├── conversation.py                 # Bounded rolling conversation memory (8 turns)
+│   └── providers/
+│       ├── gemini_provider.py          # Google Gemini LLM Brain (default)
+│       ├── api_provider.py             # OpenAI / vLLM / Ollama compatible provider
+│       └── mock_provider.py            # Offline mock LLM for unit tests
 │
-├── ros/                        # Robotics integration
-│   └── conversational_node.py  # ROS 2 node publishing states, transcripts, and speaking flag
+├── tts/                                # Native Punjabi speech synthesis
+│   ├── base.py                         # Abstract TTSEngine interface
+│   ├── playback_manager.py             # Playback synchronization with EchoController
+│   └── providers/
+│       ├── gtts_punjabi_provider.py    # Method 1 forced lang="pa" native Punjabi TTS
+│       ├── edge_tts_provider.py        # Edge-TTS Pakistani voice fallback
+│       └── mock_provider.py            # Offline sine-wave WAV mock TTS
 │
-├── evaluation/                 # Research evaluation suite
-│   ├── wer.py                  # Raw and Normalized Word Error Rate
-│   ├── cer.py                  # Raw and Normalized Character Error Rate
-│   ├── latency.py              # Percentile calculation (P50, P90, P95)
-│   ├── evaluate_stt.py         # STT dataset benchmark runner
-│   └── evaluate_pipeline.py    # Ablation runner (Baseline vs Normalization vs KenLM)
+├── conversation/                       # Orchestration, state machine & grounding
+│   ├── state_machine.py                # IDLE, LISTENING, TRANSCRIBING, THINKING, SPEAKING, ERROR
+│   ├── orchestrator.py                 # Central turn coordinator & JSONL session logger
+│   └── grounded_agent.py               # Affective intent & ROS 2 robotic action grounding
 │
-├── models/                     # KenLM binaries (shahmukhi_char_5gram.bin / .arpa)
-├── logs/                       # JSON Lines turn logs & debug audio
-├── tests/                      # Unit and integration test suite
-└── samples/                    # Synthetic audio fixtures
+├── ros/                                # ROS 2 integration
+│   └── conversational_node.py          # ROS 2 node publishing state, transcript, reply & speaking
+│
+├── evaluation/                         # Research metrics & ablation runners
+│   ├── wer.py                          # Raw & normalized Word Error Rate
+│   ├── cer.py                          # Raw & normalized Character Error Rate
+│   ├── latency.py                      # Latency percentiles (P50, P90, P95)
+│   ├── evaluate_stt.py                 # STT benchmark runner
+│   └── evaluate_pipeline.py            # Pipeline ablation runner
+│
+├── scripts/                            # Dashboards, benchmarks & utilities
+│   ├── serve_dashboard.py              # Live HTTP server for Arch 3 + Gemini web dashboard
+│   ├── build_audio_player_ui.py        # Regenerates punjabi_interactive_dashboard.html
+│   ├── voice_web_panel.py              # Browser start/stop microphone recording panel
+│   ├── run_abc_benchmark.py            # Architecture 1 vs 2 vs 3 benchmark suite
+│   ├── interactive_audio_test.py       # Mic, VAD, loopback & TTS diagnostic tool
+│   ├── process_audio.py                # Single audio file CLI runner
+│   └── test_all_samples_method1.py     # Method 1 TTS verification across benchmark samples
+│
+├── exported_audios/                    # Canonical Arch 3 + Gemini demo audio inputs & outputs
+├── samples/                            # Synthetic audio fixtures
+└── tests/                              # Unit & integration test suite (62 tests)
 ```
 
 ---
 
-## 3. Installation & Setup
+## 3. Setup
 
-### Requirements
-- Ubuntu 22.04 LTS or 24.04 LTS
-- Python 3.10+
-- FFmpeg (for audio transcoding)
-- Optional: CUDA-compatible GPU (e.g. NVIDIA T500, Jetson Orin 4GB)
+### Prerequisites
+- Ubuntu 22.04 / 24.04 LTS, Python 3.10+
+- Audio playback/transcoding utilities (`aplay` / `paplay` / `ffmpeg` / `gstreamer`)
 
-### Clone and Install
+### Install Dependencies
 ```bash
-cd /home/faiza/Punjabi_HARP
 pip install -r requirements.txt
 ```
 
-### Environment Configuration
-Copy `.env.example` to `.env` and set your credentials:
+### Configure Environment Variables
 ```bash
 cp .env.example .env
-# Edit .env to add your OPENAI_API_KEY if using cloud LLMs
+# Edit .env and set GEMINI_API_KEY=<your_google_gemini_api_key>
 ```
+
+### Acoustic Model Checkpoint (Architectures 2 & 3)
+Place the AI4Bharat IndicConformer Punjabi NeMo checkpoint at:
+```text
+models/indicconformer_pa/indicconformer_stt_pa_hybrid_rnnt_large.nemo
+```
+*(Optional)* Place a KenLM character 5-gram binary at `models/shahmukhi_char_5gram.bin`. If absent, `KenLMRanker` automatically uses its built-in Majhi character n-gram fallback scorer.
 
 ---
 
-## 4. Running the Agent
+## 4. Usage
 
-### 1. List Available Audio Devices
+### Live Interactive Web Dashboard (Arch 3 + Gemini + Method 1 TTS)
 ```bash
+python3 scripts/serve_dashboard.py
+# Open http://localhost:8080 in your browser
+```
+
+### Run Main CLI with Architecture 3 + Connected Gemini LLM
+```bash
+# Live microphone loop
+python3 app.py --architecture arch3 --gemini
+
+# Process a single WAV file
+python3 app.py --architecture arch3 --gemini --test-file exported_audios/test_audio_01_saara_din_zaya.wav
+
+# Fully offline smoke test with mock engines
+python3 app.py --test-file samples/test_greeting.wav --mock-stt --mock-llm --mock-tts
+
+# List available microphone devices
 python3 app.py --list-devices
 ```
 
-### 2. Process a Test Audio File
+### Run ROS 2 Conversational Node
 ```bash
-python3 app.py --test-file samples/test_greeting.wav --mock-stt --mock-llm --mock-tts
-```
-
-### 3. Start Live Microphone Interaction
-```bash
-# Uses settings defined in config.yaml
-python3 app.py
-```
-
-### 4. Run ROS 2 Node
-```bash
-source /opt/ros/humble/setup.bash  # or jazzy
+source /opt/ros/humble/setup.bash
 python3 -m ros.conversational_node
 ```
-
-The node publishes to:
-- `/punjabi_agent/state` (`std_msgs/String`)
-- `/punjabi_agent/transcript` (`std_msgs/String`)
-- `/punjabi_agent/response` (`std_msgs/String`)
-- `/punjabi_agent/speaking` (`std_msgs/Bool`)
-
----
-
-## 5. Configuration (`config.yaml`)
-
-```yaml
-audio:
-  sample_rate: 16000
-  channels: 1
-  chunk_duration_ms: 30
-
-vad:
-  enabled: true
-  mode: "energy_fallback"  # options: webrtc, silero, energy_fallback
-  energy_threshold: 0.015
-  pre_roll_ms: 300
-  silence_timeout_ms: 650
-
-stt:
-  engine: "faster_whisper"
-  model_size: "tiny"
-  language: "ur"           # Preserves Shahmukhi orthography
-  device: "cuda"           # or "cpu"
-
-kenlm:
-  enabled: true
-  model_path: "models/shahmukhi_char_5gram.bin"
-  asr_weight: 1.0          # alpha
-  lm_weight: 0.3           # beta
-
-llm:
-  backend: "mock"          # options: openai, vllm, ollama, mock
-  model_name: "gpt-4o-mini"
-  max_history_turns: 8
-
-tts:
-  backend: "gtts_punjabi"  # options: gtts_punjabi (native Punjabi tokenizer), edge_tts, mock
-  voice: "pa"              # Native Punjabi acoustic model
-```
-
----
-
-## 6. KenLM Model Integration
-
-KenLM scores and reranks N-best ASR hypotheses using:
-$$\text{FinalScore} = \alpha \cdot \text{ASR\_Score} + \beta \cdot \text{LM\_Score}$$
-
-Place your pre-trained character 5-gram model in:
-```text
-models/shahmukhi_char_5gram.bin
-```
-If the binary model is not yet placed in `models/`, the system automatically runs a character transition statistical scorer to preserve valid comparisons.
-
----
-
-## 7. Testing & Evaluation
+Publishes `/punjabi_agent/state`, `/punjabi_agent/transcript`, `/punjabi_agent/response`, and `/punjabi_agent/speaking`.
 
 ### Run Unit Tests
 ```bash
 python3 -m unittest discover -s tests -p "test_*.py"
 ```
 
-### Run Pipeline Ablation Benchmark
+### Run Architecture 1 vs 2 vs 3 Benchmark
 ```bash
-python3 -c "
-from evaluation.evaluate_pipeline import PipelineAblationRunner
-runner = PipelineAblationRunner()
-dataset = [{
-    'reference': 'تسی کی کر رہے او؟',
-    'candidates': [{'text': 'تو سی کی کر رہے او؟', 'asr_score': -0.5}, {'text': 'تسی کی کر رہے او؟', 'asr_score': -0.6}]
-}]
-print(runner.run_benchmark(dataset))
-"
+python3 scripts/run_abc_benchmark.py
 ```
-
----
-
-## 8. Structured Turn Logging
-
-Every turn is automatically logged to `logs/session_<timestamp>.jsonl` with full latency breakdown:
-
-```json
-{
-  "timestamp": "2026-09-22T04:52:09.810243",
-  "audio_file": "samples/test_greeting.wav",
-  "audio_duration_s": 2.5,
-  "raw_stt": "تسی کی کر رہے او؟",
-  "normalized_stt": "تسی کی کر رہے او؟",
-  "stt_confidence": 0.95,
-  "stt_candidates": [...],
-  "selected_candidate": "تسی کی کر رہے او؟",
-  "llm_response": "میں HARP روبوٹ آں، تہاڈی مدد لئی تیار آں۔",
-  "sanitized_response": "میں HARP روبوٹ آں، تہاڈی مدد لئی تیار آں۔",
-  "tts_audio_path": "logs/tts/tts_mock_1790034729786.wav",
-  "stt_latency_ms": 10.1,
-  "normalization_latency_ms": 2.42,
-  "lm_latency_ms": 0.23,
-  "llm_latency_ms": 0.02,
-  "tts_latency_ms": 23.57,
-  "total_latency_ms": 36.75
-}
-```
-
----
-
-## 9. Known Limitations & Research Roadmap
-1. **KenLM Pre-trained Binary**: The character 5-gram `.bin` file referenced in the research prompt should be placed in `models/` for full production decoding.
-2. **Onboard Jetson/Pi Hardware Profiling**: Benchmarking RAM, VRAM, and thermal throttling should be performed after live microphone tests on the target platform.

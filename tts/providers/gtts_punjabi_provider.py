@@ -17,7 +17,10 @@ pylib_dir = Path(__file__).resolve().parent.parent.parent / "pylib"
 if pylib_dir.exists() and str(pylib_dir) not in sys.path:
     sys.path.insert(0, str(pylib_dir))
 
-from language.transliterator import transliterate_shahmukhi_to_gurmukhi
+from language.transliterator import (
+    enforce_majhi_gurmukhi_phonetics,
+    transliterate_shahmukhi_to_gurmukhi,
+)
 from tts.base import TTSEngine
 from tts.providers.mock_provider import MockTTSEngine
 
@@ -25,30 +28,57 @@ from tts.providers.mock_provider import MockTTSEngine
 class GTTSNativePunjabiEngine(TTSEngine):
     """Synthesizes speech using native Punjabi tokenization (lang='pa')."""
 
-    def __init__(self, output_dir: str = "logs/tts", sample_rate: int = 16000):
+    def __init__(
+        self,
+        output_dir: str = "logs/tts",
+        sample_rate: int = 16000,
+        lang: str = "pa",
+        tld: str = "com",
+        slow: bool = False,
+    ):
         self.output_dir = Path(output_dir)
         self.sample_rate = sample_rate
+        # Force native Punjabi tokenizer regardless of caller override
+        self.lang = "pa"
+        self.tld = tld
+        self.slow = slow
+        self.pending_gurmukhi: Optional[str] = None
+        self.last_gurmukhi_used: str = ""
         self.output_dir.mkdir(parents=True, exist_ok=True)
         self.mock_fallback = MockTTSEngine(output_dir=output_dir, sample_rate=sample_rate)
 
-    def synthesize(self, text: str, output_path: Optional[str] = None) -> str:
+    def synthesize(
+        self,
+        text: str,
+        output_path: Optional[str] = None,
+        gurmukhi_override: Optional[str] = None,
+    ) -> str:
         """Synthesize Shahmukhi Punjabi text using native Punjabi acoustic model."""
-        if not text:
+        if not text and not gurmukhi_override:
             return ""
 
         if not output_path:
             output_path = str(self.output_dir / f"tts_punjabi_{int(time.time() * 1000)}.wav")
 
+        # Consume any one-shot Gurmukhi phonetic hint provided by LLM/caller
+        gurmukhi_hint = gurmukhi_override or self.pending_gurmukhi
+        self.pending_gurmukhi = None
+
         try:
             from gtts import gTTS
             import miniaudio
 
-            # Convert Shahmukhi into the native Punjabi phonetic representation
-            gurmukhi_phonetic = transliterate_shahmukhi_to_gurmukhi(text)
+            if gurmukhi_hint:
+                gurmukhi_phonetic = enforce_majhi_gurmukhi_phonetics(gurmukhi_hint)
+            else:
+                gurmukhi_phonetic = enforce_majhi_gurmukhi_phonetics(
+                    transliterate_shahmukhi_to_gurmukhi(text)
+                )
+            self.last_gurmukhi_used = gurmukhi_phonetic
             mp3_path = output_path.replace(".wav", ".mp3")
 
-            # Force native Punjabi tokenizer
-            tts = gTTS(text=gurmukhi_phonetic, lang="pa", slow=False)
+            # Force native Punjabi tokenizer (lang='pa')
+            tts = gTTS(text=gurmukhi_phonetic, lang=self.lang, tld=self.tld, slow=self.slow)
             tts.save(mp3_path)
 
             # Decode MP3 to 16kHz mono WAV via miniaudio

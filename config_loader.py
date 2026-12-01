@@ -84,9 +84,9 @@ class LLMConfig:
 
 @dataclass
 class TTSConfig:
-    backend: str = "edge_tts"
-    voice: str = "ur-PK-UzmaNeural"
-    alt_voice: str = "ur-PK-AsadNeural"
+    backend: str = "gtts_punjabi"
+    voice: str = "pa"
+    alt_voice: str = "ur-PK-UzmaNeural"
     rate: str = "+0%"
     volume: str = "+0%"
     pitch: str = "+0Hz"

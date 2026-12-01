@@ -19,6 +19,7 @@ from language.kenlm_ranker import KenLMRanker
 from language.shahmukhi_normalizer import ShahmukhiNormalizer
 from language.tts_text_processor import TTSTextProcessor
 from llm.providers.api_provider import OpenAILLMEngine
+from llm.providers.gemini_provider import GeminiLLMEngine
 from llm.providers.mock_provider import MockLLMEngine
 from stt.providers.mock_provider import MockSTTEngine
 from stt.whisper_engine import WhisperSTTEngine
@@ -52,6 +53,9 @@ def parse_args():
         default=None,
         choices=["rnnt", "ctc"],
         help="Decoder type for IndicConformer ('rnnt' or 'ctc')",
+    )
+    parser.add_argument(
+        "--gemini", action="store_true", help="Use Google Gemini LLM for conversational responses"
     )
     parser.add_argument(
         "--mock-stt", action="store_true", help="Force mock STT engine"
@@ -135,9 +139,15 @@ def main():
     tts_processor = TTSTextProcessor()
 
     # 3. Initialize LLM Engine
-    if args.mock_llm or config.llm.backend == "mock":
+    if args.mock_llm or (config.llm.backend == "mock" and not args.gemini):
         print("[Engine] Initializing Mock Conversational LLM...")
         llm_engine = MockLLMEngine()
+    elif args.gemini or config.llm.backend == "gemini":
+        print("[Engine] Initializing Google Gemini LLM (gemini-3.5-flash) for Pakistani Majhi reasoning...")
+        llm_engine = GeminiLLMEngine(
+            model_name=config.llm.model_name if config.llm.backend == "gemini" else "gemini-3.5-flash",
+            temperature=config.llm.temperature,
+        )
     else:
         print(f"[Engine] Initializing API LLM ({config.llm.model_name})...")
         llm_engine = OpenAILLMEngine(

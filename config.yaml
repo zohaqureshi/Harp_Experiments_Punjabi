@@ -52,13 +52,13 @@ kenlm:
   character_level: true     # model trained as char 5-gram
 
 llm:
-  backend: "mock"           # options: openai, vllm, ollama, mock
-  model_name: "gpt-4o-mini"
+  backend: "gemini"         # options: gemini, openai, vllm, ollama, mock
+  model_name: "gemini-3.5-flash-lite"
   api_base_url: null        # custom endpoint if using vllm/ollama
-  api_key_env: "OPENAI_API_KEY"
+  api_key_env: "GEMINI_API_KEY"
   max_history_turns: 8
-  temperature: 0.5
-  max_tokens: 256
+  temperature: 0.7
+  max_tokens: 180
 
 tts:
   backend: "gtts_punjabi"   # options: gtts_punjabi (native Punjabi tokenizer), edge_tts, mock

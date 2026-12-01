@@ -132,8 +132,14 @@ def option_3_test_tts(config):
     print(f"Shahmukhi Test Phrase: {test_phrase}")
 
     try:
-        from tts.providers.edge_tts_provider import EdgeTTSEngine
-        tts = EdgeTTSEngine(voice=config.tts.voice, output_dir=config.tts.output_dir)
+        if config.tts.backend == "gtts_punjabi":
+            from tts.providers.gtts_punjabi_provider import GTTSNativePunjabiEngine
+            tts = GTTSNativePunjabiEngine(output_dir=config.tts.output_dir)
+        elif config.tts.backend == "mock":
+            tts = MockTTSEngine(output_dir=config.tts.output_dir)
+        else:
+            from tts.providers.edge_tts_provider import EdgeTTSEngine
+            tts = EdgeTTSEngine(voice=config.tts.voice, output_dir=config.tts.output_dir)
     except Exception:
         tts = MockTTSEngine(output_dir=config.tts.output_dir)
 

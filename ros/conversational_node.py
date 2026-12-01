@@ -68,6 +68,12 @@ class HARPPunjabiConversationalNode(Node if ROS2_AVAILABLE else object):
 
         if self.config.llm.backend == "mock":
             llm = MockLLMEngine()
+        elif self.config.llm.backend == "gemini":
+            from llm.providers.gemini_provider import GeminiLLMEngine
+            llm = GeminiLLMEngine(
+                model_name=self.config.llm.model_name,
+                temperature=self.config.llm.temperature,
+            )
         else:
             llm = OpenAILLMEngine(
                 model_name=self.config.llm.model_name,
@@ -78,6 +84,9 @@ class HARPPunjabiConversationalNode(Node if ROS2_AVAILABLE else object):
 
         if self.config.tts.backend == "mock":
             tts = MockTTSEngine(output_dir=self.config.tts.output_dir)
+        elif self.config.tts.backend == "gtts_punjabi":
+            from tts.providers.gtts_punjabi_provider import GTTSNativePunjabiEngine
+            tts = GTTSNativePunjabiEngine(output_dir=self.config.tts.output_dir)
         else:
             tts = EdgeTTSEngine(
                 voice=self.config.tts.voice,

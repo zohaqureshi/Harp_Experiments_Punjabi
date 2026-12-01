@@ -374,7 +374,25 @@ def get_orchestrator():
             initial_prompt=config.stt.initial_prompt,
             condition_on_previous_text=config.stt.condition_on_previous_text,
         )
-        llm = MockLLMEngine()
+        if config.llm.backend == "gemini":
+            from llm.providers.gemini_provider import GeminiLLMEngine
+            print("[Web Panel] Initializing Google Gemini LLM for Majhi Punjabi reasoning...")
+            llm = GeminiLLMEngine(
+                model_name=config.llm.model_name,
+                temperature=config.llm.temperature,
+            )
+        elif config.llm.backend == "openai":
+            from llm.providers.api_provider import OpenAILLMEngine
+            llm = OpenAILLMEngine(
+                model_name=config.llm.model_name,
+                api_base_url=config.llm.api_base_url,
+                api_key_env=config.llm.api_key_env,
+                temperature=config.llm.temperature,
+            )
+        else:
+            from llm.providers.mock_provider import MockLLMEngine
+            llm = MockLLMEngine()
+
         tts = GTTSNativePunjabiEngine()
 
         _orchestrator = ConversationalOrchestrator(

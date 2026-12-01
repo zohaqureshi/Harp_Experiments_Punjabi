@@ -47,6 +47,33 @@ class TestTTSTextProcessor(unittest.TestCase):
         sanitized = sanitize_for_tts(raw)
         self.assertTrue(sanitized.endswith("۔") or sanitized.endswith("."))
 
+    def test_punjabi_tts_defaults_and_forced_lang_pa(self):
+        import os
+        import tempfile
+        from unittest.mock import MagicMock, patch
+        from config_loader import TTSConfig
+        from tts.providers.gtts_punjabi_provider import GTTSNativePunjabiEngine
+
+        defaults = TTSConfig()
+        self.assertEqual(defaults.backend, "gtts_punjabi")
+        self.assertEqual(defaults.voice, "pa")
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            engine = GTTSNativePunjabiEngine(output_dir=tmpdir, lang="ur")
+            self.assertEqual(engine.lang, "pa")
+
+            fake_gtts_instance = MagicMock()
+            fake_sound = MagicMock()
+            fake_sound.samples = b"\x00\x00" * 160
+            out_wav = os.path.join(tmpdir, "test_forced_pa.wav")
+            with patch("gtts.gTTS", return_value=fake_gtts_instance) as mock_gtts, \
+                 patch("miniaudio.decode_file", return_value=fake_sound):
+                out = engine.synthesize("کوئی گل نہیں جی", output_path=out_wav)
+                self.assertEqual(out, out_wav)
+                mock_gtts.assert_called_once()
+                _, kwargs = mock_gtts.call_args
+                self.assertEqual(kwargs["lang"], "pa")
+
 
 if __name__ == "__main__":
     unittest.main()
